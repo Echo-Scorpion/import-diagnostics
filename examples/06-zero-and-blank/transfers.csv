@@ -1,0 +1,5 @@
+movement,leg,part,location,qty,label
+0007,out,00-9,A,0,Hinge
+7,out,00-9,A,,Hinge
+0007,in,00-9,B,0,Hinge
+7,in,00-9,B,5,Hinge

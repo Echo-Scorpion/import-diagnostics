@@ -1,0 +1,10 @@
+parent,slot,child,qty
+CART-A,left,RAIL-A,1
+CART-A,right,RAIL-A,1
+CART-B,left,RAIL-A,1
+CART-B,right,RAIL-B,1
+CART-C,left,RAIL-C,1
+CART-C,right,RAIL-B,1
+RAIL-A,fastener,CLIP,2
+RAIL-B,fastener,UNLISTED,3
+RAIL-C,fastener,CLIP,1

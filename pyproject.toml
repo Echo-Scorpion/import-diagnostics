@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "import-diagnostics"
+version = "0.1.0.dev0"
+description = "Trace offline import findings to CSV records, Excel cells and dBASE fields"
+readme = "PACKAGE.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md"]
+authors = [{name = "Echo-Scorpion"}]
+requires-python = ">=3.13"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Repository = "https://github.com/Echo-Scorpion/import-diagnostics"
+Documentation = "https://github.com/Echo-Scorpion/import-diagnostics/blob/main/docs/usage.md"
+Issues = "https://github.com/Echo-Scorpion/import-diagnostics/issues"
+
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1.5,<4"]
+
+[project.scripts]
+import-diagnostics = "import_diagnostics.cli:main"
+
+[tool.hatch.build]
+# Both artifacts use this file list. Hatchling adds the readme, project
+# metadata and license files to the source archive automatically.
+ignore-vcs = true
+only-include = [
+    "import_diagnostics/__init__.py",
+    "import_diagnostics/__main__.py",
+    "import_diagnostics/cli.py",
+    "import_diagnostics/contract.py",
+    "import_diagnostics/csvio.py",
+    "import_diagnostics/history.py",
+    "import_diagnostics/legacy.py",
+    "import_diagnostics/model.py",
+    "import_diagnostics/purchasing.py",
+    "import_diagnostics/reconciliation.py",
+    "import_diagnostics/render.py",
+    "import_diagnostics/spool.py",
+    "import_diagnostics/transfer_review.py",
+    "import_diagnostics/transfers.py",
+    "import_diagnostics/workbook.py",
+    "import_diagnostics/assets/review.css",
+    "import_diagnostics/assets/review.js",
+]
+
+[tool.hatch.build.targets.sdist.hooks.custom]
+path = "hatch_build.py"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 105
+extend-exclude = ["prototype", "verify.py", "work", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

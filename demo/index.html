@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review examples · Import Diagnostics</title>
+<style>
+$css
+main{padding-top:2.3rem}
+h1{max-width:26ch}
+h2{margin:0;font-size:1.17rem;letter-spacing:-.02em}
+.lead{color:var(--dim);max-width:72ch}
+.feature{display:grid;grid-template-columns:3fr 2fr;gap:2rem;align-items:center;padding:1.6rem 1.8rem;margin:1.6rem 0 2rem}
+.feature h2{font-size:1.5rem;line-height:1.22;margin:.8rem 0 .6rem}
+article p,section p{color:var(--dim)}
+.legs{display:flex;align-items:center;text-align:center;justify-content:space-between;gap:.5rem;padding:1.3rem;background:#f4f8f7;border-radius:8px}
+.legs div{flex:1}
+.legs b{display:block;font-size:2.35rem;line-height:1.3}
+.legs div:last-child b{color:#8b410c}
+.legs small{font-size:.86rem}
+.route{color:#548079;font-size:1.6rem}
+nav{display:flex;flex-wrap:wrap;gap:.1rem 1.15rem;align-items:center;margin-top:1.1rem}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+nav a:first-child{background:#124d46;color:white;padding:.6rem 1rem;border-radius:6px;text-decoration:none}
+nav a:first-child:hover{background:#006159}
+section{border-top:1px solid #c7d5d3;padding:1.1rem .2rem;display:grid;grid-template-columns:1fr 42%;gap:1.2rem;align-items:center}
+section p{margin-top:.2rem}
+section .links{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
+.links a{border:1px solid #bdcdcc;background:white;border-radius:6px;padding:.6rem .75rem;font-size:.95rem;min-height:44px;font-weight:600;text-decoration:none}
+.links a:hover{background:#e2f4ee;border-color:#577e7a}
+.links a:focus-visible,nav a:focus-visible{position:relative}
+footer{margin-top:0}
+@media(max-width:820px){section,.feature{grid-template-columns:1fr;gap:.65rem}section .links{justify-content:start}.feature{padding:1.1rem}.legs{padding:.8rem;margin-top:.5rem}.legs b{font-size:1.8rem}main{padding-top:1.5rem}}
+</style>
+<body>
+<div class="brand"><div class="wrap"><strong>
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="5" fill="#b6f2e2"/><path d="M5 6h16M5 13h8M5 20h16M17 11l2 2 4-5" fill="none" stroke="#123433" stroke-width="2"/></svg>
+Import Diagnostics</strong><span>Offline examples</span></div></div>
+<main class="wrap">
+<div class="eyebrow">Fictional import packets</div>
+<h1>Trace a finding to its source</h1>
+<p class="lead">Open a review to see which records contributed. In a corrected review, choose <strong>Changes</strong> to compare values and reopen the original evidence.</p>
+<article class="feature">
+<div><span class="flag">Transfer 0007</span>
+<h2>One hinge is unaccounted for</h2>
+<p>A line break inside a quoted label shifts the receiving record to line 4. Check both quantities against the signed slip.</p>
+<nav aria-label="Hinge transfer"><a data-case="transfer" href="$transfer">Review the mismatch</a>
+<a data-case="transfer-corrected" href="$transfer_corrected">See the correction</a></nav></div>
+<div class="legs"><div>Sent<b>5</b><small>Lines 2–3</small></div><span class="route" aria-hidden="true">→</span><div>Received<b>4</b><small>Line 4</small></div></div>
+</article>
+<section><div><h2>Purchasing</h2><p>Count receipts once across three confirmations. Check the blank clearance date on R1.</p></div>
+<div class="links"><a href="$purchasing" data-case="purchasing">Over-receipt</a>
+<a href="$purchasing_corrected" data-case="purchasing-corrected">Corrected receipts</a></div></section>
+<section><div><h2>Reconciliation</h2><p>All totals say 24. Six pieces went to the wrong bin. The journal and closing count need separate corrections.</p></div>
+<div class="links"><a href="$reconciliation" data-case="reconciliation">Wrong bin</a>
+<a href="$journal" data-case="journal">Journal fixed</a>
+<a href="$reconciliation_corrected" data-case="reconciliation-corrected">Both fixed</a>
+<a href="$missing" data-case="missing">Missing journal</a></div></section>
+<section><div><h2>Workbook</h2><p>Compare Dispatch and Receipt on separate sheets. Keep movements 0007 and 7 distinct.</p></div>
+<div class="links"><a href="$workbook" data-case="workbook">Compare sheets</a>
+<a href="$workbook_corrected" data-case="workbook-corrected">Corrected cell</a></div></section>
+<section><div><h2>Legacy DBF</h2><p>Find both physical records. A deleted row still occupies space between them.</p></div>
+<div class="links"><a href="$legacy" data-case="legacy">Inspect records</a>
+<a href="$legacy_corrected" data-case="legacy-corrected">Corrected DBF</a></div></section>
+<section><div><h2>Engineering</h2><p>Two assembly rows claim one slot. See both before a lookup can overwrite either.</p></div>
+<div class="links"><a href="$engineering" data-case="engineering">Duplicate slot</a></div></section>
+<section><div><h2>More CSV cases</h2><p>Compare a valid quoted ID, independent outcomes and an interrupted export.</p></div>
+<div class="links"><a href="$quoted" data-case="quoted">Quoted ID</a>
+<a href="$mixed" data-case="mixed">Mixed results</a>
+<a href="$damaged" data-case="damaged">Broken tail</a></div></section>
+<footer>All examples are read-only. Keep this page and its reports folder together.</footer>
+</main>
+</body>
+</html>

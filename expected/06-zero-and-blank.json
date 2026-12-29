@@ -1,0 +1,38 @@
+{
+  "status": "review",
+  "accepted": [],
+  "issues": [
+    {
+      "movement": "0007",
+      "code": "invalid_quantity",
+      "rows": [
+        {
+          "record": 2,
+          "start": 2,
+          "end": 2
+        },
+        {
+          "record": 4,
+          "start": 4,
+          "end": 4
+        }
+      ]
+    },
+    {
+      "movement": "7",
+      "code": "invalid_quantity",
+      "rows": [
+        {
+          "record": 3,
+          "start": 3,
+          "end": 3
+        },
+        {
+          "record": 5,
+          "start": 5,
+          "end": 5
+        }
+      ]
+    }
+  ]
+}

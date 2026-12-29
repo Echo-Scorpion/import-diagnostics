@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "accepted": [
+    {
+      "movement": "0007",
+      "part": "00-9",
+      "source": "A",
+      "destination": "B",
+      "qty": 5,
+      "records": [
+        3,
+        2
+      ]
+    }
+  ],
+  "issues": []
+}

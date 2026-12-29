@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Keep the original bytes, including quoted newlines and CSV record endings.
+*.csv -text whitespace=cr-at-eol
+*.png binary

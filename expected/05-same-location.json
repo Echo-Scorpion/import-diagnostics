@@ -1,0 +1,22 @@
+{
+  "status": "review",
+  "accepted": [],
+  "issues": [
+    {
+      "movement": "0007",
+      "code": "same_location",
+      "rows": [
+        {
+          "record": 2,
+          "start": 2,
+          "end": 2
+        },
+        {
+          "record": 3,
+          "start": 3,
+          "end": 3
+        }
+      ]
+    }
+  ]
+}

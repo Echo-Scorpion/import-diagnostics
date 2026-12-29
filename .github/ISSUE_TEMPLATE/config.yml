@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Echo-Scorpion/import-diagnostics/security/advisories/new
+    about: Send details to the maintainers using a private GitHub advisory.
+  - name: Report abuse or spam
+    url: https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam
+    about: Use GitHub's reporting channels without posting personal details in an issue.
