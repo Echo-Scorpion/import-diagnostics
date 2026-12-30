@@ -19,6 +19,55 @@ class HandoffTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
 
+    def test_new_csv_layouts_share_one_transfer_decision(self):
+        from demo.layouts import inspect_export
+        from import_diagnostics import inspect_transfers, validate_report
+
+        packet = ROOT / "examples/01-multiline-mismatch"
+        self.assertEqual(
+            inspect_export(packet, "standard").to_dict(), inspect_transfers(packet).to_dict()
+        )
+        # The receiving leg comes first. The sending label wraps, so the two
+        # physical spans are 2 and 3–4 even when the source columns move.
+        variants = (
+            (
+                "dock",
+                "dispatch.csv",
+                "utf-8-sig",
+                "Ticket;leg;part;location;Units;label\r\n"
+                '0007;in;0007,XL;B;4;\r\n0007;out;0007,XL;A;005;"Crème\r\nleft"\r\n',
+            ),
+            (
+                "warehouse",
+                "warehouse.csv",
+                "cp1252",
+                "Note;Cases;Product;location;leg;Job No\r\n"
+                ';4;0007,XL;B;in;0007\r\n"Crème\r\nleft";005;0007,XL;A;out;0007\r\n',
+            ),
+        )
+        for layout, filename, codec, source in variants:
+            with self.subTest(layout=layout):
+                path = self.root / filename
+                original = source.encode(codec)
+                path.write_bytes(original)
+                data = inspect_export(self.root, layout).to_dict()
+                validate_report(data)
+                self.assertEqual(data["status"], "review")
+                (finding,) = data["issues"]
+                self.assertEqual((finding["subject"], finding["code"]), ("0007", "quantity_mismatch"))
+                self.assertEqual([ref["record"] for ref in finding["evidence"]], [2, 3])
+                table = data["sources"]["transfers"]
+                self.assertEqual(table["file"], filename)
+                incoming, outgoing = table["rows"]
+                self.assertEqual((incoming["start"], incoming["end"]), (2, 2))
+                self.assertEqual((outgoing["start"], outgoing["end"]), (3, 4))
+                self.assertEqual(incoming["cells"]["label"]["state"], "blank")
+                self.assertEqual(outgoing["cells"]["label"]["raw"], "Crème\r\nleft")
+                self.assertEqual(outgoing["cells"]["part"]["raw"], "0007,XL")
+                self.assertEqual(outgoing["cells"]["qty"]["raw"], "005")
+                self.assertEqual(outgoing["cells"]["qty"]["value"], 5)
+                self.assertEqual(path.read_bytes(), original)
+
     def test_independent_assembly_caller_keeps_slot_occurrences(self):
         from demo.slots import inspect_slots
 

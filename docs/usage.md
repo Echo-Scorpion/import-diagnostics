@@ -56,6 +56,18 @@ python -m demo.slots prototype/examples/duplicate-slot
 
 Choose `--observed partial` when missing closing rows are unknown. Declare `complete` only when the closing export covers all positions in scope.
 
+## Add a CSV layout
+
+From the checkout root, run the [example consumer](../demo/layouts.py) with the standard export.
+
+```sh
+python -m demo.layouts standard examples/01-multiline-mismatch
+```
+
+The JSON report shows `review` for movement `0007`. The `quantity_mismatch` finding cites records 2 and 3. The command exits with 0 for a completed review and 2 for an incomplete read.
+
+For another export of the same fields, add a filename and reader options to `LAYOUTS`. The `dock` entry selects a semicolon delimiter and renames two headings. The `warehouse` entry also sets Windows-1252. Keep the required fields and count conversion in the shared call. Select the layout explicitly so an unexpected header stops the import. The [worked test](../tests/test_handoff.py) builds both variants with a wrapped label and reversed legs.
+
 ## Workbooks and legacy tables
 
 Install the [workbook extra](../README.md#install-from-source) for XLSX. Use unused destinations. To try DBF alone without the extra, add `--format dbf` to the generator and skip the workbook and showcase commands.
