@@ -28,10 +28,15 @@ If the caller already owns its output format, a `Scan` gives you the original fi
 ```python
 from import_diagnostics import positive_count, read_csv
 
-names = {"transfer": "movement", "direction": "leg", "item": "part",
-         "bin": "location", "count": "qty", "description": "label"}
-scan = read_csv("examples/09-quoted-id/transfers.csv", "dispatch", names,
-                columns=names, converters={"count": positive_count})
+required = ("transfer", "direction", "item", "bin", "count", "description")
+profile = {
+    "encoding": "utf-8-sig",
+    "delimiter": ",",
+    "columns": {"transfer": "movement", "direction": "leg", "item": "part",
+                "bin": "location", "count": "qty", "description": "label"},
+}
+scan = read_csv("examples/09-quoted-id/transfers.csv", "dispatch", required,
+                converters={"count": positive_count}, **profile)
 if not scan.complete:
     raise ValueError(scan.problems)
 first = scan.rows[0]
@@ -43,6 +48,18 @@ assert (count.raw, count.value, count.state) == ("005", 5, "value")
 ```
 
 `first.raw` returns a text dictionary and `first.origin.export()` returns a dictionary with the native position. For a workbook use the cell's `address` and the sheet in `scan.profile`. A complete read can still have blanks or invalid fields. Branch on the cell state before computing any totals.
+
+When several exports feed one consumer, choose a `profile` for each layout and reuse the same call. Keep `required` separate so a missing map entry cannot silently remove a required field. An unmapped field must appear under its own name.
+
+### Check a rejected header
+
+If a CSV header fails, check the `header` problem in `scan.problems`. For example, a semicolon export with `Note;Amount;Amount` where the third heading should be `Item No` gives `Missing 'Item No'. Repeated 'Amount' in columns 2, 3.` Verify both columns against the export specification and request a corrected file. The reader accepts reordered headings and never chooses between duplicates.
+
+Header positions count CSV fields from one, even when a quoted heading wraps onto another line. Messages name only configured headings. They show unexpected fields by position because the first record could contain data. Each list shows up to eight positions and flags any further ones. Use the problem code and record span for automation.
+
+If a replacement still has a header error in the same place, the history can mark the finding `unchanged`. Read the latest message to see which headings still need attention.
+
+### Convert counts explicitly
 
 Use `positive_count` only for columns requiring positive ASCII whole counts. It rejects zero, signs, spaces, separators and non-ASCII digits. The reader retains the original text and converts only the significant digits. Even 4,300 leading zeros followed by a 1 yield the integer 1. An empty field bypasses conversion and stays blank. Leave converters out for text IDs, including numeric-looking keys. A consumer with other rules can supply its own conversion functions.
 
@@ -106,6 +123,8 @@ Validation checks internal consistency, including mapped columns, line spans, re
 
 A transfer `--columns` file contains just the field map. Use `--delimiter` and `--encoding` alongside it. A failed decode stops the read. A UTF-8 mark mid-file or a plausible UTF-8 sequence under Windows-1252 or Latin-1 can be ambiguous. The reader fails closed on those patterns, including possible false positives. Many mixed encodings are inherently indistinguishable. Confirm the original encoding and obtain a consistent export. No automatic repair is attempted.
 
+For example, the Windows-1252 label `Pin Ø½` contains adjacent bytes `D8 BD` that also form a valid UTF-8 sequence. Even a correctly declared Windows-1252 file can therefore produce `ambiguous_encoding`. Check the original text with the producer and request a fresh UTF-8 export. Read that replacement as UTF-8 and verify the label. Simply changing the decoder on the original bytes can change the text.
+
 The CSV reader respects Python's active `csv.field_size_limit()`. In the tested environments the limit was 131,072 characters per field. Exceeding it stops the read at the affected record. The spooled path has the same limit. Significant decimal digits are also subject to the interpreter's integer conversion limit. The library leaves both process settings unchanged.
 
 ### Counts at the limits of the host
@@ -137,7 +156,7 @@ The workbook reader is for small trusted packets. It refuses archives above 32 M
 
 ## Recovery and history
 
-- For a malformed source, inspect the first structural problem. A retained prefix may still identify the last readable rows. It cannot justify a final decision. For a missing file or sheet, restore the named input. For an ambiguous header, correct the mapping. For missing clearance or unknown journal history, obtain the missing evidence.
+- For a malformed source, inspect the first structural problem. A retained prefix may still identify the last readable rows. It cannot justify a final decision. For a missing file or sheet, restore the named input. For repeated headings, request a corrected export. If unique headings have changed, verify the column mapping against the export specification. Changing the mapping starts a separate history. For missing clearance or unknown journal history, obtain the missing evidence.
 - Change the export in a verified new copy. Keep the original bytes. Use `save_review(review, output, previous=folder, note="...")` to add a sibling bundle. The CLI accepts the equivalent `--out`, `--previous` and `--note` flags. The library caller chooses an output folder outside the packet.
 - Each immutable directory contains `review.html`, `report.json`, `changes.json` and `manifest.json`. Writes use a staging directory and a final rename. Identical submissions reuse a verified bundle. Keep the sibling directories together. `verify_history(folder)` returns their IDs newest first and recomputes comparisons. The viewer is static and does not recheck files every time it opens.
 - `compare(old, new)` checks matching packet, workflow, policy, settings, inputs, mappings and selections. A changed scope starts a separate history. A changed position identifies what was seen there, even if a sort or insertion changed the entity. No record identity is inferred from a shared coordinate.

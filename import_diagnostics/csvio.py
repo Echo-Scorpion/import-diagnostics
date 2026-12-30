@@ -64,6 +64,33 @@ def header_names(fields, columns=None):
     return names
 
 
+def _header_message(cells, names):
+    # A headerless file may start with data. Only quote names from the configured schema.
+    positions = {name: [] for name in names}
+    extra = []
+    limit = 8
+    for index, cell in enumerate(cells, 1):
+        found = positions.get(cell, extra)
+        if len(found) <= limit:
+            found.append(str(index))
+
+    def columns(found):
+        suffix = " and more" if len(found) > limit else ""
+        noun = "column" if len(found) == 1 else "columns"
+        return f"{noun} {', '.join(found[:limit])}{suffix}"
+
+    details = []
+    missing = [repr(name) for name, found in positions.items() if not found]
+    if missing:
+        details.append("Missing " + ", ".join(missing) + ".")
+    for name, found in positions.items():
+        if len(found) > 1:
+            details.append(f"Repeated {name!r} in {columns(found)}.")
+    if extra:
+        details.append(f"Unexpected {columns(extra)}.")
+    return " ".join(details)
+
+
 def iter_csv(stream: TextIO, names: tuple[str, ...], delimiter=","):
     """Yield columns in requested order, retaining every physical line."""
     reader = csv.reader(stream, strict=True, delimiter=delimiter)
@@ -86,13 +113,7 @@ def iter_csv(stream: TextIO, names: tuple[str, ...], delimiter=","):
         if order is None:
             if len(cells) != len(names) or set(cells) != set(names):
                 raise StructuralError(
-                    Problem(
-                        "header",
-                        "Expected each header exactly once. " + ", ".join(names),
-                        number,
-                        start,
-                        end,
-                    )
+                    Problem("header", _header_message(cells, names), number, start, end)
                 )
             order = tuple(cells.index(name) for name in names)
             continue

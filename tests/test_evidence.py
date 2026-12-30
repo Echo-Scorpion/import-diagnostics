@@ -91,6 +91,74 @@ class EvidenceTests(unittest.TestCase):
         self.assertNotIn(str(self.path.parent), json.dumps(result))
         self.assertEqual(report.to_dict(), result)
 
+    def test_header_error_names_missing_mapping_and_both_duplicate_columns(self):
+        from import_diagnostics import positive_count, read_csv
+
+        # The ID column is missing. Neither of the two Amount columns is safe to use.
+        profile = {
+            "encoding": "cp1252",
+            "delimiter": ";",
+            "columns": {"id": "Item No", "qty": "Amount", "label": "Note"},
+        }
+
+        def scan(path):
+            return read_csv(
+                path, "parts", ("id", "qty", "label"), converters={"qty": positive_count}, **profile
+            )
+
+        raw = b"Note;Amount;Amount\r\nPin;005;0007\r\n"
+        self.path.write_bytes(raw)
+        table = scan(self.path)
+        self.assertFalse(table.complete)
+        self.assertEqual(table.rows, [])
+        (issue,) = table.problems
+        self.assertEqual((issue.code, issue.record, issue.start, issue.end), ("header", 1, 1, 1))
+        self.assertIn("Missing 'Item No'", issue.message)
+        self.assertIn("Repeated 'Amount' in columns 2, 3", issue.message)
+
+        # The export specification confirms column three is an identifier.
+        replacement = self.path.with_name("corrected.csv")
+        replacement.write_bytes(b"Note;Amount;Item No\r\nPin;005;0007\r\n")
+        fixed = scan(replacement)
+        self.assertTrue(fixed.complete)
+        (row,) = fixed.rows
+        self.assertEqual(row.raw, {"id": "0007", "qty": "005", "label": "Pin"})
+        self.assertEqual(row.value("qty"), 5)
+        self.assertNotEqual(fixed.digest, table.digest)
+        self.assertEqual(self.path.read_bytes(), raw)
+
+    def test_multiline_header_locations_match_in_memory_and_staged_without_echoing_values(self):
+        from import_diagnostics import inspect_movement, inspect_transfers, validate_report
+
+        # The unknown sixth field spans two lines. The repeated location could be either bin.
+        path = self.path.with_name("transfers.csv")
+        raw = b'movement,leg,part,location,location,"unlisted\r\ntext"\r\n0007,in,P,A,5,Pin\r\n'
+        path.write_bytes(raw)
+        for report in (inspect_transfers(path.parent), inspect_movement(path.parent, "0007")):
+            data = report.to_dict()
+            validate_report(data)
+            self.assertEqual((data["status"], data["results"]), ("incomplete", []))
+            (issue,) = data["issues"]
+            where = issue["location"]
+            self.assertEqual((where["record"], where["start"], where["end"]), (1, 1, 2))
+            self.assertEqual(issue["code"], "header")
+            self.assertIn("Missing 'qty', 'label'", issue["message"])
+            self.assertIn("Repeated 'location' in columns 4, 5", issue["message"])
+            self.assertIn("Unexpected column 6", issue["message"])
+            self.assertNotIn("unlisted", json.dumps(data))
+        self.assertEqual(path.read_bytes(), raw)
+
+    def test_wide_header_marks_omitted_positions_instead_of_echoing_unbounded_text(self):
+        from import_diagnostics import read_csv
+
+        # A headerless row can contain values that should never be copied to the error message.
+        self.path.write_bytes(b"private," * 1000 + b"private\n")
+        table = read_csv(self.path, "items", ("id", "qty"))
+        (issue,) = table.problems
+        self.assertEqual(
+            issue.message, "Missing 'id', 'qty'. Unexpected columns 1, 2, 3, 4, 5, 6, 7, 8 and more."
+        )
+
     def test_no_false_complete_states(self):
         from import_diagnostics import read_csv
 
